@@ -1,0 +1,491 @@
+#views {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  left: 2%;
+  top: calc(2% + 109px);
+  padding: 4px;
+  border: 1px solid #a2f2ed49;
+  border-radius: 15px;
+  background: #04212fed;
+  color: #fff;
+  box-shadow: 0 5px 14px #00132044;
+}
+#views button {
+  font-size: 15px;
+  border: 0;
+  background: transparent;
+  color: white;
+  min-width: 35px;
+  padding: 6px;
+  margin: 0;
+  box-shadow: none;
+  font-weight: 850;
+  touch-action: manipulation;
+}
+#views button:hover {
+  background: #effaff20;
+  transform: none;
+}
+#views #viewAngle {
+  background: #80f5d5;
+  color: #0e3541;
+  padding: 6px 12px;
+  border-radius: 10px;
+}
+#views.topdown #viewAngle {
+  background: #ffd981;
+}
+#views #zoomLabel {
+  min-width: 44px;
+  font-size: 12px;
+  padding: 5px 2px;
+  color: #d2eeee;
+}
+#views #smaller,
+#views #larger {
+  font-size: 21px;
+  line-height: 1;
+}
+#stick,
+#run {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+#hint,
+#status,
+#dock,
+#top,
+#msg,
+#danger {
+  font-variant-numeric: tabular-nums;
+}
+#status,
+#hint,
+#top button,
+#dock button:not(.gold),
+#msg {
+  background: #041d2bea;
+  border-color: #c6fff236;
+  box-shadow: 0 5px 17px #00161d37;
+}
+#status {
+  min-width: 198px;
+  max-width: 255px;
+  line-height: 1.44;
+}
+#status small {
+  font-size: 11px;
+  color: #9bf6e4;
+}
+#status div {
+  margin-top: 4px;
+  letter-spacing: 0.7px;
+}
+#status progress {
+  accent-color: #45dfb7;
+}
+#dock {
+  display: flex;
+  padding: 5px;
+  gap: 4px;
+  border-radius: 19px;
+  background: #051d28cb;
+  box-shadow: 0 5px 16px #00191f45;
+}
+#dock button {
+  box-shadow: none;
+  margin: 0;
+  padding: 10px 20px;
+  min-height: 44px;
+}
+#dock button:active {
+  transform: translateY(1px);
+}
+#radar {
+  width: clamp(128px, 13vw, 185px);
+  top: calc(2% + 64px);
+  border: 2px solid #a7f6ee8c;
+  background: #011c2bea;
+  box-shadow: 0 8px 22px #051e2940;
+}
+#radar.big {
+  top: 50%;
+}
+#radar:not(.big) {
+  border-radius: 22px;
+}
+#msg {
+  top: 21%;
+  z-index: 3;
+}
+#danger {
+  top: 3%;
+  font-size: 14px;
+}
+body.calm button {
+  transition: none;
+}
+body.calm #pressure {
+  box-shadow: inset 0 0 5vmin 1vmin #ffa43b;
+}
+body.calm #pressure.hot {
+  box-shadow: inset 0 0 5vmin 1vmin #ff3434;
+}
+#top button {
+  min-height: 39px;
+  min-width: 38px;
+}
+#home .gold {
+  border-radius: 16px;
+}
+#traits {
+  max-width: 90vw;
+}
+@media (max-width: 920px), (max-height: 550px) {
+  #status {
+    min-width: 151px;
+    max-width: 174px;
+    font-size: 11px;
+    padding: 7px 10px;
+  }
+  #status small {
+    font-size: 9px;
+    letter-spacing: 0.7px;
+  }
+  #views {
+    top: calc(2% + 79px);
+    padding: 3px;
+  }
+  #views button {
+    min-width: 31px;
+    font-size: 12px;
+    padding: 5px;
+  }
+  #views #viewAngle {
+    padding: 6px 8px;
+  }
+  #views #zoomLabel {
+    min-width: 36px;
+    font-size: 10px;
+  }
+  #views #larger,
+  #views #smaller {
+    font-size: 17px;
+  }
+  #radar:not(.big) {
+    width: 98px;
+    top: calc(2% + 45px);
+    border-radius: 14px;
+  }
+  #top button {
+    min-height: 31px;
+    min-width: 31px;
+    margin: 2px;
+  }
+  #danger {
+    max-width: 40%;
+    font-size: 11px;
+  }
+  #msg {
+    font-size: 11px;
+    top: 18%;
+    max-width: 42%;
+  }
+  #dock button {
+    padding: 7px 12px;
+    min-height: 36px;
+  }
+  #dock {
+    bottom: 5%;
+  }
+  #hint {
+    bottom: calc(5% + 55px);
+    font-size: 10px;
+  }
+  #home button {
+    min-width: 0;
+  }
+}
+@media (orientation: portrait) {
+  #views {
+    top: auto;
+    bottom: calc(5% + 118px);
+    left: 4%;
+  }
+  #radar:not(.big) {
+    top: calc(2% + 44px);
+    width: 90px;
+  }
+  #top {
+    max-width: 45%;
+  }
+  #danger {
+    top: 14%;
+    max-width: 60%;
+    left: 2%;
+  }
+  #msg {
+    top: 24%;
+    max-width: 84%;
+    width: max-content;
+  }
+  #hint {
+    bottom: calc(5% + 62px);
+    max-width: 57vw;
+  }
+  #stick {
+    bottom: 4%;
+  }
+  #status {
+    max-width: 49vw;
+    min-width: unset;
+  }
+  #dock {
+    right: 3%;
+  }
+}
+@media (max-width: 380px) {
+  #dock button {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+  #top button {
+    min-width: 29px;
+    padding: 5px;
+    margin: 1px;
+  }
+}
+@media (max-height: 460px) {
+  #status {
+    max-width: 145px;
+  }
+  #views {
+    top: calc(2% + 79px);
+  }
+  #radar:not(.big) {
+    width: 82px;
+  }
+  #hint {
+    max-width: 28vw;
+  }
+  #danger {
+    max-width: 36%;
+  }
+}
+#gallery {
+  background: linear-gradient(
+    #00172cc2,
+    transparent 22%,
+    transparent 53%,
+    #020e20f5 98%
+  );
+}
+#realms {
+  position: absolute;
+  top: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  white-space: nowrap;
+  background: #031722d9;
+  border: 1px solid #defff731;
+  padding: 4px;
+  border-radius: 18px;
+}
+#realms button {
+  background: transparent;
+  margin: 0;
+  box-shadow: none;
+  border: 0;
+  padding: 9px 17px;
+  font-size: 14px;
+}
+#realms button[aria-pressed="true"] {
+  background: var(--spectrum);
+  color: #06222c;
+}
+#gallery .step {
+  position: absolute;
+  top: 40%;
+  left: 5%;
+  width: 52px;
+  height: 52px;
+  line-height: 0.8;
+  font-size: 34px;
+  padding: 0 0 6px;
+  border-radius: 50%;
+  border-color: var(--spectrum);
+}
+#gallery .next {
+  right: 5%;
+  left: auto;
+}
+#info {
+  bottom: 2%;
+}
+#realm {
+  color: var(--spectrum);
+  letter-spacing: 2.3px;
+  font-weight: 850;
+}
+#beastname {
+  font-size: clamp(23px, min(4vw, 5.3vh), 45px);
+  line-height: 1.18;
+  margin: 4px auto;
+}
+#traits {
+  margin: auto;
+  color: #f4ffff;
+}
+#portraits {
+  display: flex;
+  justify-content: center;
+  gap: clamp(3px, 0.74vw, 12px);
+  margin: 1.6vh auto 0.8vh;
+}
+#portraits button {
+  padding: 0;
+  width: min(12.4vw, 8.7vh, 79px);
+  border: 2px solid #99d3d98f;
+  border-radius: 22%;
+  overflow: hidden;
+  margin: 0;
+  aspect-ratio: 1;
+  box-shadow: 0 4px 10px #001223;
+  text-align: center;
+}
+#portraits img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+#portraits button[aria-pressed="true"] {
+  border-color: var(--spectrum);
+  box-shadow: 0 0 13px var(--spectrum);
+  transform: translateY(-4px);
+}
+#rotateHint {
+  color: #d8f6ffcc;
+  font-size: 12px;
+}
+@media (max-width: 780px), (max-height: 530px) {
+  #realms button {
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+  #gallery .step {
+    width: 36px;
+    height: 36px;
+    left: 2%;
+    font-size: 25px;
+    padding-bottom: 5px;
+  }
+  #gallery .next {
+    right: 2%;
+    left: auto;
+  }
+  #leave {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  #realm {
+    font-size: 10px;
+  }
+  #traits {
+    font-size: 12px;
+  }
+}
+@media (max-width: 585px) {
+  #realms {
+    top: calc(3% + 46px);
+  }
+  #realms button {
+    padding: 7px 8px;
+  }
+  #gallery .step {
+    top: 46%;
+  }
+  #info {
+    bottom: 5%;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #realms {
+    top: 2%;
+  }
+  #realms button {
+    font-size: 10px;
+    padding: 5px 7px;
+  }
+  #rotateHint {
+    display: none;
+  }
+  #info {
+    bottom: 2%;
+  }
+  #beastname {
+    font-size: 19px;
+    margin: 0 auto;
+  }
+  #traits {
+    font-size: 11px;
+    margin: auto;
+  }
+  #realm {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+  #portraits {
+    margin: 1vh auto 0;
+  }
+  #portraits button {
+    width: 9.4vh;
+  }
+}
+#dock #run {
+  color: white;
+  border: 1px solid #acf6e672;
+  background: #16425a;
+}
+#dock #run:active {
+  background: #1e766c;
+}
+#buff {
+  position: absolute;
+  background: #062638ef;
+  left: 2%;
+  top: calc(2% + 167px);
+  border-radius: 13px;
+  color: #ffdf85;
+  padding: 6px 10px;
+  font-size: 12px;
+  max-width: 210px;
+}
+#buff:empty {
+  display: none;
+}
+#danger span {
+  display: inline-block;
+}
+@media (max-width: 920px), (max-height: 550px) {
+  #buff {
+    top: calc(2% + 122px);
+    font-size: 10px;
+    max-width: 146px;
+  }
+}
+@media (orientation: portrait) {
+  #buff {
+    top: calc(2% + 78px);
+    font-size: 10px;
+    max-width: 54vw;
+  }
+}
+@media (orientation: portrait) and (min-width: 921px) {
+  #buff {
+    top: calc(2% + 109px);
+  }
+}
