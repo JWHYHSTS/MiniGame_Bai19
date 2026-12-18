@@ -610,23 +610,14 @@ function dragonDetails(g) {
   g.rig.parts = parts;
 }
 let lastDraw = new V(-999, 0, -999);
-function quality(choice) {
-  cfg.graphics = choice;
-  saveCfg();
-  renderer.setPixelRatio(
-    choice === "light" ? min(1, devicePixelRatio) : min(1.4, devicePixelRatio),
-  );
-  renderer.shadowMap.enabled = choice !== "light";
-  renderer.setSize(innerWidth, innerHeight);
-  lastDraw.x = -999;
-}
 function trimScene(p) {
   if (!s || showcase || lastDraw.distanceToSquared(p) < 9) return;
   lastDraw.copy(p);
-  const maxRange = cfg.graphics === "light" ? 20 : 25;
+  const maxRange = { light: 18, medium: 21, high: 25, ultra: 30 }[cfg.graphics];
   for (let m of terrain.children) {
     let count = 0;
-    for (let [mat, color] of m.cells) {
+    for (let [short, color, full] of m.cells) {
+      const mat = topView() || !full ? short : full;
       let e = mat.elements;
       if ((e[12] - p.x) ** 2 + (e[14] - p.z) ** 2 > maxRange * maxRange)
         continue;
@@ -715,7 +706,7 @@ function tickArt(dt) {
     { pin, ribbons } = hero.rig;
   trimScene(p);
   skyTime.value = s && viewState.lowMotion ? 0.19 * t : t;
-  unsealed.value = !s || s.found.length === 4 ? 1 : 0;
+  unsealed.value = !s || isOpen() ? 1 : 0;
   if (pin) pin.rotation.z = -0.66 + 0.108 * sin(t * 6);
   ribbons.forEach((m, i) => {
     m.rotation.x = -0.091 + 0.234 * cos(t * 5 - i * 0.723);
@@ -948,6 +939,7 @@ cv.addEventListener("pointermove", (e) => {
   }
 });
 cv.addEventListener("lostpointercapture", () => (dragX = null));
+launchUI();
 quality(cfg.graphics || "high");
 homeScreen();
 frame();

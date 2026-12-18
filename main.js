@@ -283,12 +283,13 @@ document.addEventListener("pointerdown", () => {
     noise = ac.createGain();
     noise.gain.value = 0;
     n.buffer = b;
+    noise.buffer = b;
     n.loop = true;
     n.connect(noise).connect(ac.destination);
     n.start();
   }
   ac.resume();
-  sound(530, 0.06);
+  if (!s || paused()) sound(530, 0.06);
 });
 function audio(dt) {
   if (!ac) return;
@@ -311,6 +312,9 @@ function btn(t, a, c = "") {
   return '<button class="' + c + '" onclick="' + a + '">' + t + "</button>";
 }
 function show(html) {
+  releaseLook();
+  resetInput();
+  $("panel").className = "";
   clearPinch();
   $("veil").hidden = false;
   $("panel").innerHTML = html;
@@ -321,26 +325,16 @@ function show(html) {
   $("msg").hidden = true;
 }
 function closeBox() {
+  $("panel").className = "";
   $("panel").innerHTML = "";
   $("veil").hidden = true;
   update();
+  if (s && !freezeMap) grabLook();
 }
 const back = () => btn("Đóng", "closeBox()", "dark");
-function bar() {
-  $("top").innerHTML =
-    (s
-      ? btn("Ⅱ", "pauseGame()") + btn("?", "help()")
-      : btn("Giáo viên", "teacher()")) +
-    btn("⚙", "settings()") +
-    btn(
-      "⛶",
-      "document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()",
-    );
-}
 function settings() {
   show(
     viewSettings() +
-      `<label class="row">Đồ họa <select onchange="quality(this.value)"><option value="high" ${cfg.graphics !== "light" ? "selected" : ""}>Chi tiết cao</option><option value="light" ${cfg.graphics === "light" ? "selected" : ""}>Nhẹ • giảm bóng đổ</option></select></label><hr>` +
       ["Tổng", "Nhạc nền", "Hiệu ứng", "Không gian"]
         .map((a, i) => {
           let k = ["all", "music", "fx", "sea"][i];
@@ -359,7 +353,7 @@ function settings() {
   );
 }
 function saveCfg() {
-  write("cfg", cfg);
+  write("cfg", s?.training ? { ...cfg, cam: s.original } : cfg);
 }
 let seconds = 0,
   quizStart = 0,
@@ -960,6 +954,7 @@ function crystal(p, c, x, y, z, r) {
 let batches;
 function batch(k, c, x, y, z, w, h, d, rx = 0, ry = 0, rz = 0, shine = false) {
   let cover = !!s && y > 0.12;
+  const original = [x, y, z, w, h, d];
   if (cover) [x, y, z, w, h, d] = scenicTransform(k, x, y, z, w, h, d);
   let key = k + shine + cover,
     a = (batches[key] ??= { k, shine, cover, list: [] });
@@ -970,6 +965,13 @@ function batch(k, c, x, y, z, w, h, d, rx = 0, ry = 0, rz = 0, shine = false) {
       new V(w, h, d),
     ),
     new T.Color(c),
+    cover
+      ? new T.Matrix4().compose(
+          new V(...original.slice(0, 3)),
+          new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)),
+          new V(...original.slice(3)),
+        )
+      : null,
   ]);
 }
 function bake() {
@@ -992,6 +994,9 @@ function bake() {
     mesh.castShadow = !shine && !["frond", "hoop", "tube"].includes(k);
     mesh.frustumCulled = false;
     mesh.cells = list;
+    mesh.fullMaterial = shine ? unlit(0xffffff) : strata;
+    mesh.cutMaterial = mesh.material;
+    mesh.cover = cover;
     terrain.add(mesh);
   }
   batches = {};
@@ -1212,6 +1217,11 @@ function arch(x, z, angle = 0) {
   return { g, core, haze, wheels, field };
 }
 function clean() {
+  if (aim.cape) {
+    aim.cape.mesh.skeleton.dispose();
+    aim.cape.mesh.material.dispose();
+    aim.cape = null;
+  }
   mapArt.visible = visionArt.visible = false;
   gateLight.visible = true;
   clearPinch();
@@ -1329,6 +1339,7 @@ function build() {
     rod(g, theme[0], 0, 0.14, 0, 1.44, 0.27, 1.44);
     rod(g, gold, 0, 0.33, 0, 1.15, 0.16, 1.15);
     let gem = crystal(g, 0x62ffed, 0, 1.53, 0, 0.98);
+    glow(g, 0x2cffe8, 0, 1.53, 0, 2.6);
     let orbit = lit(g, aqua, 0, 1.54, 0, 1.61, 1.61, 1, "hoop");
     g.visible = !s.found.includes(i);
     shards.push({ id, g, gem, orbit });
@@ -1345,17 +1356,22 @@ function build() {
   });
   trapIds.forEach((id, i) => makeTrap(id, (i + level) % 4));
   equip();
+  biomeDetails();
   makePack();
-  yaw = 0;
+  yaw = s.yaw || 0;
+  active = false;
   hero.position.set(s.x, 0, s.z);
   hero.rotation.y = pi;
   prepareView();
+  initCamera();
   update();
 }
 function equip() {
-  hero = person(s?.char || 0);
+  hero = person(s?.char ?? cfg.outfit ?? 0);
   dress(hero);
+  trailCape(hero);
   let t = flame(hero, -0.72, 1.19, 0.38);
+  hero.torch = t;
   t.scale.setScalar(0.79);
   t.rotation.z = 0.16;
   hero.rig.arms[0].rotation.x = -1.32;
@@ -1518,8 +1534,9 @@ function initLevel(v) {
     seen: [],
     hp: 100,
     x: 0,
-    z: U * (5 + v.l * 2),
+    z: U * (5 + v.l * 2) - 1.24,
     yaw: 0,
+    stamina: 100,
     moved: false,
     speed: 0,
     ice: 0,
@@ -1536,37 +1553,22 @@ function save() {
 }
 function start(v, testing = false) {
   s = v;
+  if (s.training) active = false;
   test = testing;
   if (!test) god = false;
   generate(v.l, v.seed);
+  if (v.training) {
+    trapIds = [];
+    chestIds = [];
+    gemIds = [startId - N];
+    exitId = startId;
+  }
   $("home").hidden = $("shade").hidden = true;
   $("hud").hidden = false;
   build();
   bar();
   save();
-  show(
-    "<small>Vùng 0" +
-      (level + 1) +
-      " / 03 • " +
-      (test ? "Chơi thử" : "Thám hiểm") +
-      "</small><h2>" +
-      titles[level] +
-      "</h2><p>Thu thập <b>4 pha lê</b> bằng cách giải toán, sau đó đi tới cổng vàng. Viên đầu tiên ở ngay phía trước.</p><p>" +
-      "<b>" +
-      pack.length +
-      " quái vật</b> • " +
-      roster[level].join(", ") +
-      ".</p><p>Quái bắt đầu tuần tra khi bạn di chuyển. Khi thấy dấu !, hãy chạy và rẽ khuất sau tường. Đừng bước vào vòng đỏ. Chạm rương vàng để nhận vật phẩm.</p><p class=muted>WASD hoặc cần tròn để đi. Phím V hoặc nút 60°/90° để đổi góc nhìn. Chạm bản đồ để phóng to. Nút Dẫn đường sẽ thắp sáng lối đi.</p>" +
-      btn("Vào mê cung", "closeBox()", "gold") +
-      btn("Hướng dẫn", "help()"),
-  );
-}
-function setup() {
-  show(
-    '<small>Đội thám hiểm • Bài 19</small><h2>Chọn nhân vật</h2><input id=nick maxlength=40 placeholder="Tên hoặc biệt danh"><input id=cls maxlength=15 placeholder="Lớp"><p><select id=who><option>Minh • Cam san hô</option><option>An • Xanh ngọc</option><option>Vy • Tím thạch anh</option></select></p><p>Chơi mới sẽ thay điểm lưu trên thiết bị.</p>' +
-      btn("Khởi hành", "start(initLevel(fresh()))", "gold") +
-      back(),
-  );
+  intro();
 }
 function trial(l, b) {
   let v = initLevel(fresh());
@@ -1584,32 +1586,14 @@ function trial(l, b) {
     guardian.position.z += 1.88;
   }
 }
-function help() {
-  show(
-    `<small>Chỉ dẫn • Phương trình bậc hai một ẩn</small><h2>Tìm đường thoát</h2>
-<p>Di chuyển bằng <b>WASD</b> hoặc cần tròn. Dùng các phím mũi tên để đi theo hướng màn hình. Phím V hoặc nút 60°/90° đổi góc nhìn. Cuộn chuột, chụm hai ngón hoặc dùng nút − và + để thu phóng. Nhấn Shift hoặc giữ nút Chạy để tăng tốc.</p>
-<p>Đứng gần pha lê xanh và bấm <b>Giải mã</b> hoặc E. Khi giải toán, quái vật và bẫy đều dừng. Dùng dấu / cho phân số, √ cho căn bậc hai. Nhập hai nghiệm theo thứ tự bất kỳ.</p>
-<p>Trên bản đồ, tam giác trắng là bạn, điểm đỏ là quái vật, xanh ngọc là pha lê, cam là rương, vàng là cổng. Chạm bản đồ hoặc M để xem lớn và tạm dừng. Nhấn G để dẫn đường trong 9 giây.</p>
-<p><b>Dấu ! màu cam</b> cho biết bạn vừa bị phát hiện. Vòng đỏ và nhịp tim báo quái đang đuổi. Mũi tên chỉ về phía quái gần nhất đang cảnh giác. Rẽ qua góc tường để cắt tầm nhìn. Dấu ? cho biết quái đang tìm ở nơi nhìn thấy bạn lần cuối.</p><p>Chạy qua rương để nhặt 25 vàng và tự kích hoạt hồi máu, tăng tốc, tàng hình, đóng băng hoặc khiên. Khi tàng hình, quái vật mất dấu bạn. Hết máu sẽ hồi sinh ở điểm đầu và giữ pha lê.</p>
-<p>Đúng lần đầu được 100 điểm, mỗi lần sai giảm 30 điểm, hết giờ giảm 20 điểm, thấp nhất 40. Mỗi cổng đã qua được 150 điểm. Vàng cộng vào điểm hành trình.</p>` +
-      back(),
-  );
-}
-function pauseGame() {
-  save();
-  show(
-    "<h2>Tạm nghỉ</h2><p>" +
-      (test ? "Đang thử nghiệm" : "Hành trình đã lưu trên thiết bị.") +
-      "</p>" +
-      btn("Tiếp tục", "closeBox()", "gold") +
-      btn("Hướng dẫn", "help()") +
-      btn("Trang chủ", "homeScreen()") +
-      (test ? btn("Giáo viên", "homeScreen();admin()") : ""),
-  );
-}
 function homeScreen() {
   clean();
+  if (s?.training) {
+    cfg.cam = s.original;
+    saveCfg();
+  }
   s = null;
+  resetLobby();
   god = test = active = false;
   level = 0;
   theme = palettes[0];
@@ -1685,7 +1669,7 @@ function homeScreen() {
   exitGate.g.scale.setScalar(1.19);
   equip();
   hero.position.set(0.18, 0, 2.37);
-  hero.rotation.y = 0.06;
+  hero.rotation.y = lobbyAngle;
   hero.scale.setScalar(1.38);
   monsterLight.intensity = 0;
 }
@@ -1736,13 +1720,23 @@ function sealGem() {
   setTimeout(() => sound(1175, 0.45), 140);
 }
 function interact() {
-  if (freezeMap) return;
-  if (focusGem !== null && shards[focusGem].g.visible) quiz();
-  else if (s.found.length === 4 && hero.position.distanceTo(pt(exitId)) < 2)
+  if (!s || paused() || freezeMap) return;
+  if (s.training && focusGem !== null) return sample();
+  if (focusGem === null && inReach !== -1) {
+    chest(inReach);
+    inReach = -1;
+    update();
+    return;
+  }
+  if (focusGem !== null && shards[focusGem].g.visible) {
+    aim.lift = 1;
+    quiz();
+  } else if (s.found.length === 4 && hero.position.distanceTo(pt(exitId)) < 2)
     finish();
   else guideMe();
 }
 function guideMe() {
+  if (!playing()) return;
   if (waitGuide > 0) {
     say("Dẫn đường hồi sau " + Math.ceil(waitGuide) + " giây");
     return;
@@ -1755,6 +1749,12 @@ function guideMe() {
     .sort((a, b) => a.length - b.length)[0];
   guide.clear();
   let last = hero.position.clone();
+  if (route.length > 1) {
+    const b = pt(route[1]),
+      a = pt(route[0]);
+    if ((s.x - a.x) * (b.x - a.x) + (s.z - a.z) * (b.z - a.z) > 0)
+      route.shift();
+  }
   for (let j of route) {
     let p = pt(j),
       n = Math.ceil(last.distanceTo(p) / 0.65);
@@ -1767,9 +1767,7 @@ function guideMe() {
   routeTime = 9;
   waitGuide = 15;
   sound(720);
-  say(
-    "Theo đốm sáng vàng đến " + (s.found.length < 4 ? "pha lê" : "cổng thoát"),
-  );
+  say("Theo đốm sáng vàng đến " + (!isOpen() ? "pha lê" : "cổng thoát"));
 }
 function hurt(n, label) {
   if (god || invuln > 0 || s.guard > 0 || paused()) return;
@@ -1783,8 +1781,10 @@ function hurt(n, label) {
   if (!s.hp) {
     s.hp = 100;
     s.x = 0;
-    s.z = pt(startId).z;
-    hero.position.copy(pt(startId));
+    s.z = pt(startId).z - 1.24;
+    hero.position.set(s.x, 0, s.z);
+    yaw = aim.rYaw = 0;
+    aim.pitch = aim.rPitch = cfg.cam === "FPP" ? -0.12 : -0.235;
     viewState.snap = true;
     s.moved = false;
     invuln = 6;
@@ -1799,6 +1799,7 @@ function hurt(n, label) {
   }
 }
 function chest(i) {
+  aim.lift = 1;
   let k = (i + level) % 5;
   s.taken.push(i);
   boxes[i].g.visible = false;
@@ -1837,22 +1838,32 @@ function walk(dt) {
       (keys.KeyW || keys.ArrowUp || 0),
     len = hypot(x, z);
   active = len > 0.11;
-  let speed =
-    ((s.speed
-      ? 6.6
-      : keys.ShiftLeft || keys.ShiftRight || keys.run
-        ? 5.55
-        : 3.87) *
-      dt) /
-    max(1, len);
-  const dx = x * speed,
-    dz = z * speed;
+  const run = !!(
+    active &&
+    (keys.ShiftLeft || keys.ShiftRight || keys.run || aim.sticky) &&
+    !s.tired
+  );
+  s.stamina = min(
+    100,
+    max(0, (s.stamina ?? 100) + dt * (run && !s.speed ? -16 : 12)),
+  );
+  if (s.stamina <= 0) s.tired = true;
+  if (s.stamina >= 23) s.tired = false;
+  const speed = ((s.speed ? 6.6 : run ? 5.55 : 3.87) * dt) / max(1, len);
+  const dir = topView() ? 0 : yaw;
+  const dx = (x * cos(dir) - z * sin(dir)) * speed,
+    dz = (x * sin(dir) + z * cos(dir)) * speed;
+  if (!topView()) hero.rotation.y = pi - dir;
   if (active) {
     s.moved = true;
     moveClock += dt * 12;
+    if (s.training) {
+      s.x = max(-1.25, min(1.25, s.x));
+      s.z = max(pt(startId - N).z - 0.6, s.z);
+    }
     if (valid(s.x + dx, s.z)) s.x += dx;
     if (valid(s.x, s.z + dz)) s.z += dz;
-    hero.rotation.y = Math.atan2(dx, dz);
+    if (topView()) hero.rotation.y = Math.atan2(dx, dz);
   }
   hero.position.set(s.x, 0, s.z);
   let id = tileAt(s.x, s.z);
@@ -1869,16 +1880,28 @@ function walk(dt) {
     if (a.g.visible && hero.position.distanceTo(a.g.position) < 1.88)
       focusGem = i;
   });
-  boxes.forEach((a, i) => {
-    if (a.g.visible && hero.position.distanceTo(a.g.position) < 1.32) chest(i);
-  });
-  if (s.found.length === 4 && hero.position.distanceTo(pt(exitId)) < 1.5) {
+  inReach = boxes.findIndex(
+    (a) => a.g.visible && hero.position.distanceTo(a.g.position) < 1.95,
+  );
+  if (
+    s.training &&
+    s.found.length &&
+    hero.position.distanceTo(pt(exitId)) < 1.62
+  ) {
+    passTraining();
+    return;
+  }
+  if (
+    !s.training &&
+    s.found.length === 4 &&
+    hero.position.distanceTo(pt(exitId)) < 1.5
+  ) {
     finish();
     return;
   }
   for (let o of hazards) trapMotion(o);
   if (paused()) return;
-  pursue(dt);
+  if (!s.training) pursue(dt);
   if (!paused()) {
     s.elapsed += dt;
     update();
@@ -1887,53 +1910,6 @@ function walk(dt) {
       save();
     }
   }
-}
-let lastStatus = "";
-function update() {
-  if (!s) return;
-  let buffs = ["speed", "ice", "guard", "invis"]
-    .map((k, i) =>
-      s[k]
-        ? ["Nhanh", "Băng", "Khiên", "Ẩn"][i] + " " + Math.ceil(s[k]) + "s"
-        : "",
-    )
-    .filter(Boolean);
-  let text =
-    "<small>0" +
-    (level + 1) +
-    " • " +
-    titles[level] +
-    "</small><div>♥ " +
-    s.hp +
-    "　<b>◆ " +
-    s.found.length +
-    "/4</b>　★ " +
-    score() +
-    "</div><progress max=100 value=" +
-    s.hp +
-    "></progress>";
-  if (lastStatus !== text) {
-    $("status").innerHTML = text;
-    lastStatus = text;
-  }
-  const buffText = buffs.join(" • ");
-  if ($("buff").textContent !== buffText) $("buff").textContent = buffText;
-  let msg =
-    alerted && !s.ice
-      ? "Giữ Chạy • Rẽ khuất sau tường"
-      : s.found.length === 4
-        ? "Cổng mở • Tìm lối ra"
-        : tileAt(s.x, s.z) === exitId
-          ? "Cổng khóa • Cần 4 pha lê"
-          : focusGem !== null
-            ? "Đã tới pha lê • Bấm Giải mã"
-            : s.moved
-              ? "Tìm pha lê xanh"
-              : "Đi thẳng tới pha lê";
-  if ($("hint").innerText !== msg) $("hint").innerText = msg;
-  let action = focusGem !== null ? "◆ Giải mã" : "✦ Dẫn đường";
-  if ($("action").innerText !== action) $("action").innerText = action;
-  mapDraw();
 }
 function mapDraw() {
   let c = $("radar").getContext("2d"),
@@ -1964,7 +1940,8 @@ function mapDraw() {
   for (let i of s.seen) {
     let x = (i % N) * w,
       z = ~~(i / N) * w;
-    if (i === exitId) dot(x, z, w * 0.23, "#ffdb50");
+    if (i === exitId && (!s.training || isOpen()))
+      dot(x, z, w * 0.23, "#ffdb50");
     if (shards.some((a) => a.g.visible && a.id === i))
       dot(x, z, w * 0.192, "#2effd7");
     if (boxes.some((a) => a.g.visible && a.id === i))
@@ -1973,7 +1950,7 @@ function mapDraw() {
   }
   mapEnemies(c, w);
   c.translate((s.x * w) / U, (s.z * w) / U);
-  c.rotate(pi - hero.rotation.y);
+  c.rotate(topView() ? pi - hero.rotation.y : facing());
   c.fillStyle = "white";
   c.beginPath();
   c.moveTo(0, -11);
@@ -1987,6 +1964,10 @@ function mapDraw() {
 function toggleMap() {
   if (paused()) return;
   freezeMap = !freezeMap;
+  resetInput();
+  document.body.classList.toggle("enlarged", freezeMap);
+  if (freezeMap) releaseLook();
+  else grabLook();
   clearPinch();
   viewUI();
   $("radar").classList.toggle("big", freezeMap);
@@ -1995,20 +1976,13 @@ function toggleMap() {
   mapDraw();
 }
 $("radar").onclick = toggleMap;
-$("dock").innerHTML =
-  '<button id=run>Chạy</button><button class=gold id=action onclick="interact()">Dẫn đường</button>';
-$("run").onpointerdown = (e) => {
-  e.currentTarget.setPointerCapture(e.pointerId);
-  keys.run = 1;
-};
-$("run").onlostpointercapture = () => (keys.run = 0);
 const st = $("stick");
 st.onpointerdown = (e) => {
   st.setPointerCapture(e.pointerId);
   st.onpointermove(e);
 };
 st.onpointermove = (e) => {
-  if (!st.hasPointerCapture(e.pointerId)) return;
+  if (!playing() || !st.hasPointerCapture(e.pointerId)) return;
   let r = st.getBoundingClientRect(),
     x = e.clientX - r.left - r.width / 2,
     z = e.clientY - r.top - r.height / 2,
@@ -2021,39 +1995,6 @@ st.onlostpointercapture = () => {
   joy = [0, 0];
   st.firstChild.style.transform = "";
 };
-onkeydown = (e) => {
-  if (showcase && ["ArrowLeft", "ArrowRight"].includes(e.code)) {
-    if (!e.repeat)
-      gallery((viewIndex + (e.code === "ArrowLeft" ? 14 : 1)) % 15);
-    return;
-  }
-  if (showcase && e.code === "Escape") {
-    gallery(-1);
-    return;
-  }
-  if (!s || paused() || e.repeat) return;
-  if (e.code === "KeyM" || (freezeMap && e.code === "Escape")) {
-    toggleMap();
-    return;
-  }
-  if (freezeMap) return;
-  if (e.code === "KeyV") {
-    flipView();
-    return;
-  }
-  if (e.code === "Equal" || e.code === "NumpadAdd") {
-    zoomStep(0.1);
-    return;
-  }
-  if (e.code === "Minus" || e.code === "NumpadSubtract") {
-    zoomStep(-0.1);
-    return;
-  }
-  if (e.code.startsWith("Arrow")) e.preventDefault();
-  keys[e.code] = 1;
-  ({ KeyG: guideMe, KeyE: interact, Escape: pauseGame })[e.code]?.();
-};
-onkeyup = (e) => (keys[e.code] = 0);
 onblur = () => {
   keys = {};
   save();
@@ -2101,7 +2042,7 @@ function renderWorld(dt) {
   arms[1].rotation.x = -legs[1].rotation.x;
   arms[1].rotation.z = s ? 0.17 : 2.33 + 0.34 * sin(t * 4);
   hero.visible = true;
-  hero.scale.y = s?.invis ? 1.07 : s ? 1.18 : 1.38;
+  if (!s) hero.scale.y = 1.38;
   for (let [i, f] of flames.entries()) {
     f.scale.y = 1 + 0.24 * sin(i + t * 11);
     f.rotation.z = 0.132 * sin(t * 9 + i);
@@ -2131,7 +2072,7 @@ function renderWorld(dt) {
   torchLight.intensity = s
     ? 6 + (viewState.lowMotion ? 0.18 : 0.78) * sin(t * 4)
     : 8 + sin(t * 8);
-  let open = !s || s.found.length === 4;
+  let open = !s || isOpen();
   exitGate.wheels[0].rotation.z = t * 0.4;
   exitGate.wheels[1].rotation.z = -t * 0.63;
   exitGate.core.rotation.y = t;
@@ -2146,13 +2087,14 @@ function renderWorld(dt) {
   }
   for (let a of boxes) a.g.children.at(-1).rotation.y = t * 2;
   if (!s) {
-    let tall = camera.aspect < 0.86;
+    let tall = camera.aspect < 1;
+    hero.rotation.y = lobbyAngle + 0.07 * sin(t * 0.7);
     camera.position.set(
       (tall ? 1 : 2.29) + 0.32 * sin(t * 0.42),
       tall ? 2.2 : 2.04,
       tall ? 10 : 7.74,
     );
-    camera.lookAt(tall ? 0 : -2.48, tall ? 3.61 : 1.8, 0.8);
+    camera.lookAt(tall ? 0 : -2.23, tall ? 2.35 : 1.68, 0.8);
     return;
   }
   let r = guardian.rig;
@@ -2196,6 +2138,5 @@ function frame() {
     tickArt(dt);
   }
   renderHunt();
-  overheadFrame(dt);
-  renderer.render(scene, s ? overhead : camera);
+  renderSurvival(dt);
 }

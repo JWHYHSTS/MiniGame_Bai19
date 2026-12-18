@@ -34,7 +34,7 @@ function viewUI() {
   $("smaller").disabled = v.zoom <= 0.801;
   $("larger").disabled = v.zoom >= 1.499;
   $("zoomLabel").textContent = Math.round(v.zoom * 100) + "%";
-  $("views").hidden = !s || freezeMap;
+  $("views").hidden = !s || freezeMap || cfg.cam !== "TAC";
   $("views").classList.toggle("topdown", v.mode === 90);
   document.body.classList.toggle("calm", v.lowMotion);
 }
@@ -56,15 +56,6 @@ function changeZoom(z) {
 function zoomStep(step) {
   if (s && !paused() && !freezeMap) changeZoom(viewState.zoom + step);
 }
-function viewSettings() {
-  return `<h2>Góc nhìn và âm thanh</h2>
- <label class="row">Camera khi chơi<select id="selectAngle" onchange="selectView(this.value)">
- <option value="60" ${viewState.mode === 60 ? "selected" : ""}>Chiến thuật · 60°</option>
- <option value="90" ${viewState.mode === 90 ? "selected" : ""}>Toàn cảnh · 90°</option></select></label>
- <label class="row">Giảm chuyển động<input type="checkbox" style="width:20px;height:20px;accent-color:#25cbb4" ${viewState.lowMotion ? "checked" : ""} onchange="viewState.lowMotion=this.checked;viewUI();writeView()"></label>
- <div class="muted">Cả hai góc đều cố định hướng và không rung. Giảm chuyển động giúp làm dịu hiệu ứng ánh sáng và hạt bay.</div>
- <button class="dark" onclick="changeZoom(1);this.textContent='Đã về 100%'">Đặt lại thu phóng 100%</button><hr>`;
-}
 function clearPinch() {
   viewState.pointer.clear();
   viewState.lastPinch = 0;
@@ -74,7 +65,8 @@ function pinchDistance() {
   return a && b ? hypot(a.x - b.x, a.y - b.y) : 0;
 }
 cv.addEventListener("pointerdown", (e) => {
-  if (!s || paused() || freezeMap || e.pointerType === "mouse") return;
+  if (!s || !topView() || paused() || freezeMap || e.pointerType === "mouse")
+    return;
   cv.setPointerCapture(e.pointerId);
   viewState.pointer.set(e.pointerId, { x: e.clientX, y: e.clientY });
   viewState.lastPinch = pinchDistance();
@@ -97,7 +89,7 @@ for (const type of ["pointercancel", "pointerup", "lostpointercapture"])
 cv.addEventListener(
   "wheel",
   (e) => {
-    if (!s || paused() || freezeMap) return;
+    if (!s || !topView() || paused() || freezeMap) return;
     e.preventDefault();
     changeZoom(
       viewState.zoom *
@@ -505,7 +497,7 @@ function overheadFrame(dt) {
     exitGate.g.visible && p.distanceTo(exitGate.g.position) > 1.64;
   exitBadge.position.copy(exitGate.g.position);
   exitBadge.position.y = 1.1;
-  exitBadge.material = markerTexture(s.found.length === 4 ? "exit" : "lock");
+  exitBadge.material = markerTexture(isOpen() ? "exit" : "lock");
   exitBadge.scale.setScalar(size * 1.31);
   for (let o of guide.children)
     o.visible = hypot(o.position.x - s.x, o.position.z - s.z) < 9.5;

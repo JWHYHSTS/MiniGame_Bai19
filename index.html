@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
-  /><title>Maze Escape · Bài 19</title
+  /><title>Maze Escape | Sinh tồn · Toán 9</title
   ><link
     rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>💎</text></svg>"
@@ -699,21 +699,50 @@
       }
     }</style
   ><link rel="stylesheet" href="tactical.css" />
+  <link rel="stylesheet" href="survival.css" />
   <body>
     <div id="shade"></div>
-    <div id="home">
-      <span class="tag">TOÁN 9　 •　 BÀI 19</span>
-      <h1>MAZE<span>ESCAPE</span></h1>
-      <p>Bí ẩn mê cung cổ đại</p>
-      <button class="gold" onclick="setup()">▶　Bắt đầu hành trình</button
-      ><br /><button id="resume" onclick="start(read('save'))">Tiếp tục</button
-      ><button onclick="help()">Hướng dẫn</button
-      ><button onclick="scores()">Thành tích</button><br /><button
-        onclick="gallery(0)"
-      >
-        ✧　Khám phá quái vật 3D
-      </button>
-    </div>
+    <section id="home">
+      <header id="navbar">
+        <div class="crest">
+          <svg
+            viewBox="0 0 52 52"
+            width="43"
+            height="43"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+          >
+            <path d="M26 2 49 15V37L26 50 3 37V15Z" />
+            <path
+              d="M11 33V19L26 10 41 19V33L26 42 18 37V23L26 18 34 23V30L26 35V26"
+            /></svg
+          ><span>TOÁN 9<small>BÀI 19</small></span>
+        </div>
+        <nav>
+          <button class="chosen" onclick="setup()">Thám hiểm</button
+          ><button onclick="outfitMenu()">Nhân vật</button
+          ><button onclick="gallery(0)">Quái vật</button
+          ><button onclick="missions()">Nhiệm vụ</button
+          ><button onclick="scores()">Thành tích</button>
+        </nav>
+      </header>
+      <div id="mast">
+        <div class="kicker">SURVIVAL EDITION</div>
+        <h1>MAZE<span>ESCAPE</span></h1>
+        <p>Phương trình bậc hai một ẩn</p>
+        <div id="launchers">
+          <button class="startNow" onclick="setup()">BẮT ĐẦU <i>❯❯</i></button
+          ><button id="resume" onclick="start(read('save'))">Tiếp tục</button>
+        </div>
+        <div class="learnLine">
+          <button onclick="training()">◎　Tập chơi</button
+          ><button onclick="help()">Hướng dẫn　↗</button>
+        </div>
+      </div>
+      <div id="lobbyHint">↔　Kéo để xoay nhân vật</div>
+      <div id="chapters"></div>
+    </section>
     <div id="gallery" hidden>
       <nav id="realms" aria-label="Chọn vùng">
         <button onclick="gallery(0)">01　Rừng cổ đại</button>
@@ -747,7 +776,38 @@
     <div id="hud" hidden>
       <div id="pressure" hidden></div>
       <div id="danger" hidden></div>
-      <div id="status" class="glass"></div>
+      <div id="status"></div>
+      <div id="points"></div>
+      <div id="vitals">
+        <span id="life"></span>
+        <div class="meter"><i id="hpbar"></i></div>
+        <div class="meter energy"><i id="energybar"></i></div>
+      </div>
+      <canvas width="800" height="92" id="compass"></canvas>
+      <div id="reticle"></div>
+      <div id="wound" hidden></div>
+      <div id="mapHelp">Chạm bản đồ hoặc nhấn M để đóng</div>
+      <div id="quick">
+        <button
+          id="modeKey"
+          onclick="swapCam()"
+          title="V · TPP hoặc FPP"
+        ></button>
+        <button id="tactic" onclick="strategy()" title="C · Trên cao">
+          Cao
+        </button>
+        <button
+          id="swap"
+          onclick="shoulder(-aim.shoulder)"
+          title="Q / E · Đổi vai"
+        >
+          Đổi vai
+        </button>
+        <button id="lamp" onclick="lightSwitch()">Đèn</button>
+        <button id="bag" onclick="backpack()">Túi</button>
+      </div>
+      <div id="practiceTip"></div>
+      <div id="shortcut"></div>
       <div id="views" hidden>
         <button id="viewAngle" onclick="flipView()">60°</button>
         <button id="smaller" onclick="zoomStep(-.1)" aria-label="Thu nhỏ">
@@ -764,7 +824,10 @@
       <div id="hint" class="glass"></div>
       <div id="buff"></div>
       <div id="stick"><i></i></div>
-      <div id="dock"></div>
+      <div id="dock">
+        <button id="run" onclick="aim.sticky=!aim.sticky;update()">Chạy</button>
+        <button id="action" onclick="interact()">Dẫn đường</button>
+      </div>
     </div>
     <div id="msg" class="glass" hidden></div>
     <div id="veil" hidden><article id="panel"></article></div>
@@ -775,6 +838,8 @@
     <script src="hunt.js"></script>
     <script src="bestiary.js"></script>
     <script src="tactical.js"></script>
+    <script src="expedition.js"></script>
+    <script src="interface.js"></script>
     <script src="art.js"></script>
   </body>
 </html>

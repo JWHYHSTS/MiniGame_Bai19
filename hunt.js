@@ -474,6 +474,10 @@ function pursue(dt) {
       !s.invis &&
       clearSight(p, player)
     ) {
+      if (!god && !invuln && !s.guard) {
+        aim.hitAngle = Math.atan2(p.x - s.x, s.z - p.z);
+        aim.strike = clock;
+      }
       hurt(cfgL.damage + [6, -2, 1, 0, 0, 7, 2][k], a.name);
       if (paused()) return;
       a.cool = 1.6;
@@ -504,13 +508,22 @@ function renderHunt() {
     g.visible =
       (m.dist < 19 || !s.moved || show) &&
       (knownAt(tileAt(p.x, p.z), p) || show);
+    if (s.training) {
+      g.visible = false;
+      continue;
+    }
+    if (!topView()) g.visible = m.dist < 21 || show;
     if (g.visible) animateCreature(g, clock + m.k, hot, s.ice);
+    const thrust = m.cool > 1.28 ? sin(((1.6 - m.cool) * pi) / 0.32) : 0;
+    g.rig.b.position.z = 0.31 * thrust;
+    g.rig.b.rotation.x = thrust * 0.24;
     m.pulse.visible =
       state === "notice" || (state === "chase" && m.phase < 0.56);
     if (viewState.lowMotion) m.pulse.visible = false;
     m.pulse.scale.setScalar(0.7 + (3.39 * (m.phase % 0.56)) / 0.56);
     m.pulse.material = unlit(hot ? 0xff5937 : 0xffb330);
     marker.visible = show || state === "search";
+    marker.material.depthTest = !topView();
     marker.position.y = m.k ? 3.15 : 4.78;
     const dz = viewState.mode === 90 ? -1.48 : -0.46;
     marker.position.x = -sin(g.rotation.y) * dz;
@@ -519,6 +532,10 @@ function renderHunt() {
       max(1.1, (overhead.right * 44) / innerWidth) +
         (viewState.lowMotion ? 0 : 0.09 * cos(clock * 6)),
     );
+    if (!topView()) {
+      marker.scale.setScalar(0.68);
+      marker.position.set(0, m.k ? 2.85 : 3.91, 0);
+    }
     circle.visible = show || s.ice > 0;
     const warning =
       state === "notice" ? 1 - min(1, m.phase / levels[level].notice) : 0;
@@ -555,7 +572,7 @@ function renderHunt() {
   }
   let hot = a.state === "chase",
     v = a.g.position.clone().sub(hero.position),
-    bearing = Math.atan2(v.x, -v.z);
+    bearing = Math.atan2(v.x, -v.z) - (topView() ? 0 : facing());
   $("pressure").style.opacity =
     0.22 +
     (viewState.lowMotion ? 0 : 0.08 * sin(clock * 3)) +
@@ -579,6 +596,7 @@ function renderHunt() {
   monsterLight.intensity = 9 + (viewState.lowMotion ? 0 : 2 * sin(clock * 4));
 }
 function mapEnemies(c, w) {
+  if (s.training) return;
   for (let a of pack) {
     let p = a.g.position;
     if (!s.seen.includes(tileAt(p.x, p.z))) continue;

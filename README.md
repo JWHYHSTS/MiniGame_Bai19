@@ -1,4 +1,4 @@
-# Maze Escape 3D · Bí ẩn mê cung cổ đại
+# Maze Escape 3D · Survival Edition
 
 Toán 9 · Bài 19 · Phương trình bậc hai một ẩn
 
@@ -8,24 +8,45 @@ Giải nén và mở `index.html` bằng trình duyệt hỗ trợ WebGL. Có th
 
 Để đưa lên GitHub Pages, chép **toàn bộ nội dung sau khi giải nén** vào thư mục gốc của kho mã, gồm cả `fonts/` và `portraits/`. Tệp `index.html` phải nằm ngay ở cấp gốc. Trong Settings → Pages, chọn Deploy from a branch → main → / (root) rồi bấm Save. Khi thay bản cũ, tải lại bằng Ctrl + F5 nếu trình duyệt còn hiển thị bản trước.
 
+## Lần đầu chơi
+
+1. Chọn **Tập chơi** ở sảnh. Sân tập có một pha lê, không có bẫy hay quái và không ghi đè lượt đã lưu.
+2. Đi thẳng tới pha lê xanh. Trên máy tính, giữ W khoảng một giây rồi thả. Trên điện thoại, đẩy cần tròn bên trái lên rồi thả tay.
+3. Khi hiện **Giải mã**, nhấn F hoặc chạm nút Giải mã. Câu mẫu hỏi hai nghiệm của x² − 9 = 0. Chọn B vì cả −3 và 3 đều có bình phương bằng 9.
+4. Góc nhìn chuyển lên cao để bạn tập đọc đường. Bấm G hoặc Dẫn đường, sau đó giữ S hoặc kéo cần xuống để về cổng vàng. Chọn **Chơi chính thức** hoặc về sảnh để tiếp tục lượt cũ.
+
+Trong hành trình thật, mở Hướng dẫn bất cứ lúc nào bằng H hoặc dấu hỏi. Trên máy tính, nếu chuột đang xoay camera thì nhấn Esc để tạm nghỉ và chọn Hướng dẫn. Menu này có ba mục gồm Máy tính, Điện thoại và Mẹo & ví dụ.
+
 ## Góc nhìn và điều khiển
 
-Góc 60° giữ chiều sâu của khung cảnh. Góc 90° nhìn thẳng xuống lối đi. Cả hai dùng camera trực giao, giữ cố định hướng lên của bản đồ, không rung khi bị đánh và không tự thu phóng. Máy lưu góc nhìn và mức phóng đã chọn. Mặc định bật **Giảm chuyển động** trong phần cài đặt. Có thể bỏ chọn để thấy thêm các hạt sáng, hiệu ứng và sinh vật đồng hành. Nếu máy yếu, chọn đồ họa **Nhẹ** để giảm độ phân giải và tắt bóng đổ.
+TPP đặt camera sau vai, giúp quan sát nhân vật. FPP nhìn qua mắt nhân vật, với đèn pin bên phải và la bàn bên trái. Góc chiến thuật giữ hướng Bắc ở phía trên. Chọn 60° để nhìn nghiêng hoặc 90° để nhìn thẳng xuống. Nếu thấy khó chịu khi xoay, chuyển sang góc chiến thuật, bật Giảm chuyển động và giảm độ nhạy trong Cài đặt.
 
-| Thao tác | Bàn phím và chuột | Cảm ứng |
+| Thao tác | Máy tính | Điện thoại |
 | --- | --- | --- |
-| Di chuyển theo hướng màn hình | WASD hoặc phím mũi tên | Kéo cần tròn |
-| Tăng tốc | Giữ Shift | Giữ Chạy khi di chuyển |
-| Đổi góc nhìn | V | Chạm nút 60° hoặc 90° |
-| Thu phóng từ 80% đến 150% | Cuộn chuột, phím + hoặc − | Chụm hoặc tách hai ngón trên nền mê cung, hoặc bấm + và − |
-| Về 100% | Bấm chỉ số phần trăm | Chạm chỉ số phần trăm |
-| Mở hoặc thu bản đồ | M | Chạm bản đồ |
-| Soi đường | G | Dẫn đường |
-| Giải câu hỏi gần pha lê | E | Giải mã |
+| Di chuyển | WASD hoặc các phím mũi tên | Kéo cần tròn, thả để dừng |
+| Nhìn quanh khi chơi TPP/FPP | Di chuột sau khi vào game. Nếu chưa khóa được chuột, bấm nền hoặc giữ chuột trái và kéo | Vuốt trên vùng trống, kết hợp với cần bên trái |
+| Quan sát tự do | Giữ Alt rồi rê chuột, thả để trở lại | Vuốt nền để xoay hướng nhìn và hướng đi |
+| Chạy | Giữ Shift khi di chuyển | Chạm Chạy để bật, chạm Đi bộ để tắt |
+| TPP ↔ FPP | V | Chạm tên góc đang dùng |
+| Đổi vai trong TPP | Q sang trái, E sang phải | Đổi vai |
+| Vào hoặc rời góc chiến thuật | C | Cao hoặc Trở về |
+| Chỉnh góc chiến thuật | Bấm 60° hoặc 90°. Cuộn chuột để thu phóng | Chạm 60° hoặc 90°. Chụm hoặc tách hai ngón |
+| Giải mã pha lê hoặc mở rương | Đến gần rồi bấm F | Chạm Giải mã hoặc Mở rương |
+| Hiện đường sáng | G | Dẫn đường |
+| Bản đồ lớn | M | Chạm bản đồ để mở hoặc đóng |
+| Đèn pin | L | Đèn |
+| Xem vật phẩm | Tab | Túi |
+| Tạm nghỉ, trả con trỏ | Esc | Ⅱ |
+
+Thanh trắng là máu, thanh vàng là thể lực. Thả Shift hoặc chọn Đi bộ để hồi sức. Nếu vừa ra khỏi menu mà chuột chưa điều khiển được camera, bấm lại nền game hoặc giữ và kéo chuột trái. Một số trình duyệt giới hạn việc khóa chuột sau khi nhấn Esc.
+
+Đường sáng tồn tại 9 giây và dùng lại được sau 15 giây kể từ lúc kích hoạt. Trên bản đồ, mũi tên trắng là bạn, đỏ là quái, xanh ngọc là pha lê, cam là rương, vàng là cổng và hồng là bẫy. Chỉ những vùng đã khám phá mới được hiển thị.
+
+Khi trả lời, dùng các nút −, / và √ dưới ô nhập nếu bàn phím điện thoại thiếu ký hiệu. Hai nghiệm có thể nhập theo bất kỳ thứ tự nào. Với bài toán hình chữ nhật, điền theo nhãn Rộng và Dài. Đúng ngay được 100 điểm, mỗi lần sai giảm 30, hết giờ giảm 20, tối thiểu 40 điểm khi giải đúng. Qua mỗi cổng được 150 điểm, vàng cộng vào tổng điểm.
 
 ## Vượt mê cung
 
-Mỗi lượt tạo đường đi mới. Thu thập 4 pha lê bằng cách giải toán, sau đó bước vào cổng đã mở. Khi hết máu, nhân vật trở về điểm xuất phát và vẫn giữ kết quả giải toán. Rương vàng cấp vật phẩm. Vòng đỏ trên nền báo vị trí bẫy.
+Mỗi lượt tạo đường đi mới. Thu thập 4 pha lê bằng cách giải toán, sau đó bước vào cổng đã mở. Khi hết máu, nhân vật trở về điểm xuất phát và vẫn giữ kết quả giải toán. Mở rương bằng F hoặc nút Mở rương để nhận 25 vàng và kích hoạt ngay một vật phẩm. Hồi máu cộng tối đa 40. Tăng tốc, tàng hình, đóng băng và khiên kéo dài 15 giây. Vòng đỏ trên nền báo vị trí bẫy.
 
 | Màn | Kích thước | Thủ lĩnh | Quái tuần tra | Thời gian cảnh báo |
 | --- | --- | --- | --- | --- |
@@ -45,8 +66,13 @@ Mã giáo viên trên trang tĩnh chỉ giúp hạn chế truy cập thông thư
 
 ## Mã nguồn
 
+- `expedition.js` điều khiển camera, ánh sáng, bàn tay, hiệu ứng môi trường, âm thanh định hướng và chuyển động áo choàng. `interface.js` và `survival.css` phụ trách sảnh, HUD, sân tập, hướng dẫn và các nút điều khiển.
 - `main.js` quản lý trò chơi, mê cung, điều khiển, câu hỏi và chế độ giáo viên. `bank.js` chứa câu hỏi gốc.
 - `tactical.js` và `tactical.css` quản lý camera, sương mù, các điểm đánh dấu và giao diện cảm ứng.
 - `hunt.js` quản lý đội hình, phát hiện và truy đuổi. `bestiary.js` bổ sung mô hình, chuyển động và hành vi riêng của các loài.
 - `art.js` phụ trách vật liệu, môi trường, hiệu ứng và phòng trưng bày. `portraits/` chứa ảnh thu nhỏ kết xuất từ chính mô hình 3D.
 - Three.js và KaTeX đi kèm giấy phép trong `LICENSE-three` và `LICENSE-katex`. Âm thanh được tổng hợp bằng Web Audio.
+
+## Hiệu năng và lưu trữ
+
+Có bốn mức đồ họa từ Thấp tới Ultra. Trên điện thoại nên xoay ngang và chọn mức Thấp hoặc Trung bình nếu hình ảnh giật. Game dựng mô hình trực tiếp bằng Three.js và dùng bộ xương cho áo choàng. Hiệu ứng phát sáng sử dụng vật liệu và quầng sáng cục bộ. Trò chơi chạy độc lập, không cần tải tệp mô hình hoặc gọi API. Không có máy chủ đồng bộ dữ liệu.
