@@ -410,14 +410,66 @@ function quiz(retry = false) {
       "</div><p id=feedback></p>" +
       btn("Để sau", "closeBox()", "dark"),
   );
+  if (isTouch() && !a.options) {
+    const inputs = [...$("ans").querySelectorAll("input")];
+    function markField(index) {
+      focusI=index;
+      inputs.forEach((el,k)=>el.classList.toggle("targetNum",index===k));
+    }
+    inputs.forEach((el,k)=>{
+      el.setAttribute("inputmode","none");
+      el.setAttribute("aria-label",el.placeholder);
+      el.addEventListener("focus",()=>markField(k));
+      el.addEventListener("click",()=>markField(k));
+    });
+    markField(0);
+    const pad=document.createElement("div");
+    pad.className="numKeys";
+    for (const digit of "1234567890") {
+      const key=document.createElement("button");
+      key.className="dark";
+      key.textContent=digit;
+      key.type="button";
+      key.onclick=()=>typeKey(7+Number(digit));
+      pad.append(key);
+    }
+    const symbols=$("ans").querySelector("p");
+    const plus=document.createElement("button");
+    plus.textContent="+";
+    plus.className="dark";
+    plus.onclick=()=>typeKey(17);
+    symbols.prepend(plus);
+    symbols.before(pad);
+    const noRoot=document.createElement("button");
+    noRoot.className="dark noRoot";
+    noRoot.textContent="Vô nghiệm";
+    noRoot.onclick=()=>{
+      const input=inputs[focusI];
+      input.value="vô nghiệm";
+      input.focus({preventScroll:true});
+      input.select();
+    };
+    const keyboard=document.createElement("button");
+    keyboard.className="dark nativeKeys";
+    keyboard.textContent="Bàn phím";
+    keyboard.onclick=()=>{
+      const input=inputs[focusI];
+      const use= input.inputMode==="none";
+      inputs.forEach(el=>{el.inputMode=use?"text":"none"});
+      keyboard.textContent=use?"Ẩn bàn phím":"Bàn phím";
+      if(use)input.focus();
+      else input.blur();
+    };
+    symbols.after(noRoot,keyboard);
+  }
 }
 function typeKey(i) {
   let el = $("i" + focusI);
-  el.value =
-    i === 6
-      ? el.value.slice(0, -1)
-      : el.value + ["-", "/", "√", "(", ")", ","][i];
-  el.focus();
+  if (!el) return;
+  const left=el.selectionStart??el.value.length,right=el.selectionEnd??left;
+  const symbol=i===17?"+":i>=7?String(i-7):["-", "/", "√", "(", ")", ",", ""][i];
+  el.setRangeText(symbol,i===6&&left===right?Math.max(0,left-1):left,right,"end");
+  el.focus({preventScroll:true});
 }
 function number(t) {
   t = t

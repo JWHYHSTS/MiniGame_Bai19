@@ -3,6 +3,7 @@ const outfits = ["Minh", "An", "Vy"];
 const regions = ["Rừng cổ đại", "Đền dung nham", "Thành băng"];
 const extras = ["Hồi máu", "Tăng tốc", "Tàng hình", "Đóng băng", "Khiên"];
 function launchUI() {
+  MazeScreen.init();
   cfg = {
     cam: "TPP",
     fovT: 65,
@@ -31,6 +32,7 @@ function bar() {
     '<button title="Cài đặt" aria-label="Cài đặt" onclick="settings()">⚙</button><button title="Toàn màn hình" aria-label="Toàn màn hình" onclick="theater()">⛶</button>';
 }
 async function theater() {
+  if (window!==parent) return MazeScreen.fullscreen();
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
     else if (document.documentElement.requestFullscreen)
@@ -102,7 +104,7 @@ function setup() {
  <label class="row">Góc nhìn<select data-perspective onchange="useCamera(this.value)">${choose({ TPP: "TPP · Sau vai", FPP: "FPP · Thứ nhất", TAC: "Chiến thuật" }, cfg.cam)}</select></label>
  <div class="picker"><button type="button" onclick="useCamera('TPP');this.closest('article').querySelector('select:last-of-type[data-perspective]').value='TPP'"><img src="portraits/zone0.jpg" alt="">TPP · Sau vai</button><button type="button" onclick="useCamera('FPP');this.closest('article').querySelector('select:last-of-type[data-perspective]').value='FPP'"><img src="portraits/first.jpg" alt="">FPP · Thứ nhất</button></div>
  <p>${read("save") ? "Khởi hành sẽ thay thế lượt đang lưu trên máy." : "Tìm 4 pha lê ở mỗi vùng và mở cổng thoát."}</p>
- ${btn("Khởi hành", "beginTrip()", "gold")}${btn("Tập chơi trước", "training()", "dark")}${back()}`);
+ ${MazeScreen.control("rotateMenu")}${btn("Khởi hành", "beginTrip()", "gold")}${btn("Tập chơi trước", "training()", "dark")}${back()}`);
 }
 function beginTrip() {
   let v = fresh();
@@ -113,7 +115,7 @@ function beginTrip() {
 function intro() {
   if (s.training) {
     show(
-      `<small>Sân tập　/　Không tính điểm</small><h2>Đến gần pha lê xanh</h2><p>Bạn chỉ cần đi thẳng. ${isTouch() ? "Kéo cần tròn bên trái lên trên. Thả tay để dừng." : "Giữ W khoảng một giây rồi thả ra."}</p><p>Khi thấy chữ <b>Giải mã</b>, ${isTouch() ? "chạm nút đó bên phải" : "nhấn F"}. Bạn được thử lại thoải mái. Sân tập không có quái hay bẫy và không thay đổi điểm lưu.</p>${btn("Vào sân tập", "closeBox()", "gold")}${btn("Về sảnh", "homeScreen()", "dark")}`,
+      `<small>Sân tập　/　Không tính điểm</small><h2>Đến gần pha lê xanh</h2><p>Bạn chỉ cần đi thẳng. ${isTouch() ? "Kéo cần tròn bên trái lên trên. Thả tay để dừng." : "Giữ W khoảng một giây rồi thả ra."}</p><p>Khi thấy chữ <b>Giải mã</b>, ${isTouch() ? "chạm nút đó bên phải" : "nhấn F"}. Bạn được thử lại thoải mái. Sân tập không có quái hay bẫy và không thay đổi điểm lưu.</p>${MazeScreen.control("rotateMenu")}${btn("Vào sân tập", "closeBox()", "gold")}${btn("Về sảnh", "homeScreen()", "dark")}`,
     );
     return;
   }
@@ -122,7 +124,7 @@ function intro() {
  <p>${s.moved ? "Đã thu " + s.found.length + " / 4 pha lê." : "Pha lê đầu tiên ở ngay trước mặt."} ${isTouch() ? "Kéo cần tròn để đi, vuốt nền để nhìn quanh. Chạm Giải mã khi ở gần." : "Dùng WASD để đi, nhấn F cạnh pha lê. Nhấn Esc để lấy lại con trỏ chuột."}</p>
  <p>Giải đủ 4 câu rồi tìm cổng vàng. Quái tuần tra khi bạn bắt đầu di chuyển. Thấy dấu <b>!</b> thì chạy và rẽ khuất tường.</p>
  <p class="muted">${topView() ? "Góc trên cao giữ cố định hướng Bắc." : isTouch() ? "Dùng nút Cao để nhìn toàn cảnh." : "Bấm V để đổi TPP/FPP, C để nhìn từ trên cao. Nếu chuột chưa xoay, bấm hoặc kéo nền game."}</p>
- ${btn("Vào mê cung", "closeBox()", "gold")}${btn("Hướng dẫn", "help()", "dark")}${btn("Về sảnh", "homeScreen()", "dark")}`);
+ ${MazeScreen.control("rotateMenu")}${btn("Vào mê cung", "closeBox()", "gold")}${btn("Hướng dẫn", "help()", "dark")}${btn("Về sảnh", "homeScreen()", "dark")}`);
 }
 function pauseGame() {
   save();
@@ -137,6 +139,7 @@ function pauseGame() {
           : "Hành trình đã lưu trên thiết bị.") +
       "</p>" +
       btn("Tiếp tục", "closeBox()", "gold") +
+      MazeScreen.control("rotateMenu") +
       btn("Hướng dẫn", "help()", "dark") +
       btn("Cài đặt", "settings()", "dark") +
       btn("Túi đồ", "backpack()", "dark") +
@@ -265,10 +268,11 @@ function help(page = isTouch() ? 1 : 0) {
  ${
    page < 2
      ? `<p>Mỗi màn cần <b>4 pha lê</b>. Giải đúng một câu để lấy một viên. Đủ 4 viên, đi vào cổng vàng.</p>
+ ${keyboard?"":'<div class="rotateGuide"><strong>Chơi màn hình ngang</strong><p>Chạm nút ở sảnh hoặc trong mê cung, rồi cầm máy ngang. Nếu máy khóa dọc, hãy để cạnh trên điện thoại bên trái. Khi muốn xoay theo thiết bị, chạm <b>Tự động</b>. Bạn cũng có thể đổi trong menu Ⅱ mà không cần thoát màn.</p>'+MazeScreen.control("rotateMenu")+'</div>'}
  ${controlDemo(keyboard)}<div class="example"><b>Thử ngay ở lối vào</b><br>${demo}</div>
  <div class="keyrows">${rows.map(([k, v]) => "<div><b>" + k + "</b><span>" + v + "</span></div>").join("")}</div>`
      : `
- <h3>Nhập đáp án thế nào?</h3><p>Với x² − 9 = 0, nhập <b>−3</b> ở ô đầu và <b>3</b> ở ô sau. Hai nghiệm có thể đảo thứ tự. Đề hỏi chiều rộng và chiều dài thì điền đúng nhãn. Dùng phím −, /, √ dưới ô nhập nếu điện thoại thiếu ký hiệu.</p>
+ <h3>Nhập đáp án thế nào?</h3><p>Với x² − 9 = 0, nhập <b>−3</b> ở ô đầu và <b>3</b> ở ô sau. Hai nghiệm có thể đảo thứ tự. Đề hỏi chiều rộng và chiều dài thì điền đúng nhãn. Trên điện thoại, chạm ô cần điền rồi dùng dãy số và ký hiệu ngay dưới ô. Chọn <b>Vô nghiệm</b> khi cần, hoặc <b>Bàn phím</b> để nhập chữ.</p>
  <h3>Nếu bị đuổi</h3><p>Dấu <b>!</b> là lúc quái phát hiện bạn. Mũi tên chỉ về phía quái. Nếu mũi tên chỉ xuống trong TPP, quái ở sau lưng. Chạy tới rồi rẽ qua tường để cắt tầm nhìn. Dấu ? là lúc quái đang tìm kiếm. Tránh vùng bẫy có vòng đỏ.</p>
  <h3>Đọc bản đồ</h3><p>Trắng là bạn, đỏ là quái, xanh ngọc là pha lê, cam là rương, vàng là cổng, hồng là bẫy. Bản đồ chỉ hiện vùng đã khám phá. Khi lạc, dùng Dẫn đường.</p>
  <h3>Điểm và hồi sinh</h3><p>Đúng ngay được 100 điểm. Mỗi lần sai trừ 30, hết giờ trừ 20, tối thiểu 40 điểm cho câu giải đúng. Mỗi cổng cộng 150 điểm. Vàng cũng được tính. Hết máu sẽ về đầu màn và giữ pha lê.</p>
@@ -454,11 +458,12 @@ onkeyup = (e) => {
 };
 // A second finger on a touch screen doesn't always synthesize a click.
 // Resolve HUD taps on pointer-up, then discard only the matching synthetic click.
-const hudTouches = new Map(),
-  recentTap = new WeakMap();
+const hudTouches = new Map();
+let handledTouch = null;
 document.addEventListener(
   "pointerdown",
   (e) => {
+    handledTouch = null;
     if (e.pointerType !== "touch" || !s || paused()) return;
     let node = e.target.closest(
       "#quick button,#dock button,#top button,#views button,#radar",
@@ -484,7 +489,7 @@ document.addEventListener(
       e.clientY > r.bottom + 5
     )
       return;
-    recentTap.set(el, performance.now());
+    handledTouch = { el, x: e.clientX, y: e.clientY };
     el.click();
   },
   true,
@@ -495,8 +500,12 @@ document.addEventListener(
     if (
       e.isTrusted &&
       e.detail > 0 &&
-      performance.now() - recentTap.get(e.target) < 550
+      handledTouch &&
+      // A new camera mode can move a different button under the same finger.
+      (e.target === handledTouch.el ||
+        Math.hypot(e.clientX - handledTouch.x, e.clientY - handledTouch.y) < 12)
     ) {
+      handledTouch = null;
       e.preventDefault();
       e.stopImmediatePropagation();
     }

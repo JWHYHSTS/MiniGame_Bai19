@@ -8,6 +8,17 @@ Giải nén và mở `index.html` bằng trình duyệt hỗ trợ WebGL. Có th
 
 Để đưa lên GitHub Pages, chép **toàn bộ nội dung sau khi giải nén** vào thư mục gốc của kho mã, gồm cả `fonts/` và `portraits/`. Tệp `index.html` phải nằm ngay ở cấp gốc. Trong Settings → Pages, chọn Deploy from a branch → main → / (root) rồi bấm Save. Khi thay bản cũ, tải lại bằng Ctrl + F5 nếu trình duyệt còn hiển thị bản trước.
 
+## Chơi màn hình ngang trên điện thoại
+
+1. Mở **index.html** hoặc đường dẫn GitHub Pages. Ở sảnh, chạm **Chơi màn hình ngang** ngay dưới tên bài học khi máy đang dọc. Nút này cũng có ở sân tập, trong mê cung, màn giới thiệu và menu tạm nghỉ **Ⅱ**.
+2. Cầm máy ngang. Nếu trình duyệt hỗ trợ, game sẽ yêu cầu toàn màn hình và khóa hướng ngang. Khi máy khóa dọc, game sẽ xoay phần hiển thị trong trang. Lúc đó, đặt cạnh trên của điện thoại ở bên trái. Thanh địa chỉ có thể vẫn hiện.
+3. Kéo cần tròn bên trái để đi. Vuốt vùng trống bên phải để xoay camera trong TPP hoặc FPP. Chạm **Cao** để nhìn từ trên xuống và chạm bản đồ nhỏ để phóng to. Chạm lại bản đồ để đóng.
+4. Chạm **Tự động** rồi cầm máy theo chiều bạn muốn. Nếu đang bị quái đuổi, có thể bấm **Ⅱ** trước khi đổi hướng. Chế độ ngang được giữ khi chuyển giữa sảnh, sân tập và các màn trong cùng phiên. Khi mở lại trang, game mặc định theo hướng máy.
+
+Ví dụ, trong sân tập, đẩy cần tròn lên tới pha lê, thả tay, chạm **Giải mã** rồi chọn B. Khi giải phương trình có ô nhập, chạm ô cần điền, dùng các nút số và ký hiệu trong game. Có thể chọn **Vô nghiệm** hoặc **Bàn phím** để nhập chữ. Cuộn trong hộp thoại để xem các nút phía dưới.
+
+**Khi cập nhật GitHub Pages**, tải lên cả `index.html`, `maze.html`, `screen.js`, `mobile.js`, `mobile.css` cùng toàn bộ mã nguồn, phông chữ và hình ảnh trong gói. Mở trang qua `index.html` để có điều khiển xoay. Tệp `maze.html` chứa trò chơi chạy bên trong trang này.
+
 ## Lần đầu chơi
 
 1. Chọn **Tập chơi** ở sảnh. Sân tập có một pha lê, không có bẫy hay quái và không ghi đè lượt đã lưu.

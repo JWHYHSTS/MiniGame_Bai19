@@ -1,0 +1,296 @@
+/* Shared orientation switch, inset from the camera and the two thumb zones. */
+.touch #home .rotatePhone,
+.touch #hud .rotatePhone,
+.touch #panel .rotatePhone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 13px;
+  margin: 0;
+  color: #fff4ce;
+  font:
+    750 13px/1.2 system-ui,
+    sans-serif;
+  border-radius: 6px;
+  border: 1px solid #eeb960b5;
+  background: linear-gradient(145deg, #172328f5, #071820f5);
+  box-shadow: 0 3px 9px #0004;
+  white-space: nowrap;
+  touch-action: manipulation;
+  pointer-events: auto;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.rotatePhone svg {
+  color: #ffcc5d;
+  flex-shrink: 0;
+}
+.rotatePhone > * {
+  pointer-events: none;
+}
+.touch :is(#home, #hud, #panel) .rotatePhone[aria-pressed="true"] {
+  background: #0e302eeb;
+  color: #aeffed;
+  border-color: #7feddc9e;
+}
+.rotatePhone[aria-pressed="true"] svg {
+  color: #90fbe2;
+}
+.rotateLobby {
+  position: absolute;
+  right: 3vw;
+  top: 88px;
+}
+.touch #panel .rotateMenu {
+  vertical-align: middle;
+  margin: 5px 6px 5px 0;
+}
+.rotateHud {
+  position: absolute;
+  left: 2vw;
+  top: calc(2.4vh + 56px);
+  z-index: 3;
+}
+.touch #hud .rotateHud {
+  min-height: 35px;
+  font-size: 12px;
+  padding: 6px 9px;
+  gap: 5px;
+}
+.touch #hud .rotateHud svg {
+  width: 18px;
+  height: 18px;
+}
+.touch #hud #buff {
+  top: calc(2.4vh + 95px);
+}
+.touch #hud #views {
+  top: calc(2.4vh + 124px);
+}
+.touch.enlarged #hud .rotateHud {
+  display: none;
+}
+.rotateGuide {
+  margin: 12px 0;
+  padding: 12px 15px;
+  background: #0f242b;
+  border: 1px solid #5db3ac80;
+  border-left: 3px solid var(--sun);
+  border-radius: 6px;
+}
+.rotateGuide p {
+  margin: 6px 0;
+}
+.touch #panel .numKeys {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  margin: 4px 0 8px;
+}
+.touch #panel .numKeys button {
+  padding: 5px 0;
+  min-width: 0;
+  min-height: 36px;
+  font-size: 16px;
+  margin: 0;
+}
+.touch #panel #ans input {
+  font-size: 16px;
+}
+.touch #panel #ans input:focus,
+.touch #panel #ans .targetNum {
+  border-color: var(--sun);
+  box-shadow: 0 0 0 1px var(--sun);
+}
+.touch #panel #ans > p:first-of-type {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  margin: 4px 0;
+}
+.touch #panel #ans > p:first-of-type button {
+  min-width: 0;
+  min-height: 34px;
+  padding: 4px;
+  font-size: 16px;
+  margin: 0;
+}
+@media (orientation: portrait) {
+  .rotateLobby {
+    top: max(163px, 20vh);
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+  .touch #hud .rotateHud {
+    left: 2.4vw;
+    top: 58px;
+    min-height: 34px;
+  }
+  .touch #hud #compass {
+    top: 99px;
+    left: 37%;
+    width: 57vw;
+  }
+  .touch #hud #buff {
+    top: 132px;
+    max-width: 70vw;
+  }
+  .touch #hud #views {
+    top: auto;
+    bottom: 27vh;
+  }
+  .touch #hud #practiceTip,
+  .touch #hud #danger {
+    top: max(160px, 22vh);
+  }
+  .touch #hud #radar:not(.big) {
+    top: 81px;
+  }
+}
+@media (orientation: portrait) and (max-height: 670px) {
+  .rotateLobby {
+    top: 133px;
+  }
+  .touch #home .rotateLobby {
+    min-height: 32px;
+    padding: 5px 11px;
+    font-size: 12px;
+  }
+}
+@media (orientation: landscape) and (max-width: 1070px) {
+  .rotateLobby {
+    top: 72px;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .rotateLobby {
+    top: 60px;
+    right: 2vw;
+  }
+  .touch #home .rotatePhone {
+    font-size: 12px;
+    min-height: 34px;
+    padding: 6px 10px;
+  }
+  .touch #hud .rotateHud {
+    top: calc(2.4vh + 44px);
+    min-height: 32px;
+    font-size: 11px;
+  }
+  .touch #hud #buff {
+    top: calc(2.4vh + 79px);
+    max-width: 28vw;
+    white-space: normal;
+  }
+  .touch #hud #views {
+    top: calc(2.4vh + 112px);
+  }
+  .touch #hud #practiceTip,
+  .touch #hud #danger {
+    max-width: 46vw;
+    min-width: 0;
+    top: 15%;
+    line-height: 1.35;
+  }
+  .touch #hud #hint {
+    max-width: 40vw;
+  }
+  .touch #panel {
+    max-height: 95dvh;
+    overscroll-behavior: contain;
+  }
+  .touch #panel h2 {
+    font-size: 21px;
+    margin: 5px 0;
+  }
+  .touch #panel p {
+    margin: 7px 0;
+  }
+  .touch #panel .formula {
+    padding: 6px;
+    margin: 6px 0;
+  }
+  .touch #panel #ans input {
+    min-height: 35px;
+    padding: 6px 9px;
+    margin: 4px;
+  }
+  .touch #panel:has(#ans) {
+    width: min(94vw, 700px);
+    padding: 8px 16px;
+  }
+  .touch #panel:has(#ans) .row {
+    margin: 0;
+    padding: 3px;
+  }
+  .touch #panel:has(#ans) h2 {
+    font-size: 17px;
+  }
+  .touch #panel #ans .choice {
+    padding: 7px 10px;
+    font-size: 15px;
+    margin: 4px 0;
+  }
+  .touch #panel #ans:has(.choice) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 7px;
+  }
+  .touch #panel #ans .choice .katex {
+    font-size: 1em;
+    white-space: normal;
+  }
+  .touch #hud #quick button {
+    min-height: 34px;
+  }
+}
+@media (orientation: landscape) and (max-width: 700px) {
+  .touch #hud .rotateHud {
+    font-size: 10.5px;
+    padding: 5px 6px;
+    gap: 4px;
+  }
+  .touch #hud #quick {
+    gap: 2px;
+    bottom: calc(5vh + 48px);
+  }
+  .touch #hud #quick button {
+    font-size: 10px;
+    padding: 6px;
+  }
+  .touch #hud #views button {
+    min-width: 32px;
+    padding: 5px;
+  }
+  .touch #hud #vitals {
+    width: 24vw;
+  }
+  .touch #hud #compass {
+    width: 37vw;
+  }
+}
+.touch #panel #ans .noRoot,
+.touch #panel #ans .nativeKeys {
+  margin: 4px 5px 4px 0;
+  font-size: 12px;
+  padding: 8px;
+}
+@media (max-width: 380px) {
+  .touch #panel .numKeys {
+    gap: 2px;
+  }
+  .touch #panel #ans input {
+    margin: 3px;
+    padding: 7px;
+  }
+  .touch #panel #ans .noRoot,
+  .touch #panel #ans .nativeKeys,
+  .touch #panel #ans .gold {
+    font-size: 11px;
+    padding: 8px 5px;
+  }
+}
